@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Inventario</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="inventario">
+
+<!-- ================= INICIO DE SESIÓN / REGISTRO ================= -->
+<section id="view-login" class="auth" data-mode="login" hidden>
+  <aside class="auth-show">
+    <p class="wordmark" data-store-name></p>
+    <div class="auth-show-body">
+      <h2 class="auth-pitch">Tu inventario y tus ventas, en un solo lugar.</h2>
+      <ul class="swatches" aria-hidden="true">
+        <li style="--sw:#1f1d1b"><span>Negro</span></li>
+        <li style="--sw:#b5835a"><span>Camel</span></li>
+        <li style="--sw:#c0603f"><span>Terracota</span></li>
+        <li style="--sw:#9caf88"><span>Verde salvia</span></li>
+        <li style="--sw:#e3b5b0"><span>Rosa palo</span></li>
+        <li style="--sw:#1f4e5f"><span>Azul petróleo</span></li>
+        <li style="--sw:#f2b48a"><span>Apricot</span></li>
+        <li style="--sw:#c9a44c"><span>Dorado</span></li>
+        <li style="--sw:#6d1f2c"><span>Vino</span></li>
+      </ul>
+      <ul class="auth-points">
+        <li><i style="--c:var(--amber)"></i>Sabes cuántas quedan de cada modelo y color.</li>
+        <li><i style="--c:var(--sky)"></i>Cobras en efectivo, con QR o con los dos.</li>
+        <li><i style="--c:var(--green)"></i>Ves cuánto vendiste hoy, en la semana y en el mes.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="auth-main">
+    <div class="auth-box">
+      <div class="auth-mobile-brand" aria-hidden="true">
+        <p class="wordmark" data-store-name></p>
+        <div class="swatch-strip"><i style="--sw:#1f1d1b"></i><i style="--sw:#b5835a"></i><i style="--sw:#c0603f"></i><i style="--sw:#9caf88"></i><i style="--sw:#e3b5b0"></i><i style="--sw:#1f4e5f"></i><i style="--sw:#f2b48a"></i><i style="--sw:#c9a44c"></i><i style="--sw:#6d1f2c"></i></div>
+      </div>
+
+      <h1 id="auth-title">Entra a tu tienda</h1>
+      <p class="auth-sub" id="auth-sub">Usa el correo y la contraseña de tu cuenta.</p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Elegir">
+        <button type="button" data-auth="login" class="on" role="tab" aria-selected="true">Iniciar sesión</button>
+        <button type="button" data-auth="signup" role="tab" aria-selected="false">Crear cuenta</button>
+      </div>
+
+      <form id="login-form" class="form" autocomplete="on" novalidate>
+        <div class="field mode-signup">
+          <label for="f-nombre">Tu nombre</label>
+          <input id="f-nombre" name="nombre" maxlength="60" autocomplete="name" placeholder="Ej.: María" />
+          <small class="field-note">Así aparecerás como vendedor en tus ventas.</small>
+        </div>
+        <div class="field mode-login mode-signup mode-forgot">
+          <label for="f-email">Correo electrónico</label>
+          <input id="f-email" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nombre@gmail.com" />
+          <small class="field-err" id="err-email" hidden></small>
+        </div>
+        <div class="field mode-login mode-signup mode-recovery">
+          <div class="label-row">
+            <label for="f-pass" id="pass-label">Contraseña</label>
+            <button type="button" class="link-btn quiet mode-login" data-auth="forgot">¿La olvidaste?</button>
+          </div>
+          <div class="pass">
+            <input id="f-pass" type="password" name="password" autocomplete="current-password" />
+            <button type="button" class="pass-eye" id="pass-eye" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button>
+          </div>
+          <small class="caps" id="caps" hidden>Tienes las mayúsculas activadas.</small>
+          <small class="pw-rule mode-signup mode-recovery" id="pw-rule">Al menos 6 caracteres</small>
+        </div>
+        <div class="field mode-signup mode-recovery">
+          <label for="f-pass2">Repite la contraseña</label>
+          <input id="f-pass2" type="password" name="password2" autocomplete="new-password" />
+          <small class="field-err" id="err-pass2" hidden></small>
+        </div>
+
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <p class="form-ok" id="login-ok" role="status" hidden></p>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" id="login-submit">Entrar</button>
+        <p class="auth-switch" id="auth-switch"></p>
+      </form>
+    </div>
+    <p class="auth-foot">¿Problemas para entrar? Pide ayuda a quien administra la tienda.</p>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="view-app" class="shell" hidden>
+
+  <aside class="sidebar">
+    <div class="side-brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.1 10.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span>
+      <span data-store-name></span>
+    </div>
+    <nav class="side-nav">
+      <a href="#inventario" data-nav="inventario" class="nav-inv"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg></span><span class="nav-txt"><b>Inventario</b><small>Ver y agregar carteras</small></span></a>
+      <a href="#vender" data-nav="vender" class="nav-sell"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span class="nav-txt"><b>Vender</b><small>Registrar una venta</small></span><b class="nav-badge" data-cart-count hidden></b></a>
+      <a href="#ventas" data-nav="ventas" class="nav-sales"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span><span class="nav-txt"><b>Ventas</b><small>Historial y totales</small></span></a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar" id="user-avatar">?</span><div><b id="user-name"></b><small id="user-email"></small></div></div>
+      <div class="sync"><i id="sync-dot"></i><span id="sync-label">Conectando…</span></div>
+      <div class="side-actions">
+        <button class="btn btn-soft btn-sm" data-action="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span data-theme-label>Modo oscuro</span></button>
+        <button class="btn btn-soft-red btn-sm" data-action="logout"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>Salir</button>
+      </div>
+    </div>
+  </aside>
+
+  <header class="mtop">
+    <div class="side-brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.1 10.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span><span data-store-name></span></div>
+    <div class="mtop-actions">
+      <span class="sync"><i class="sync-dot-m"></i></span>
+      <button class="icon-btn" data-action="theme" aria-label="Cambiar tema"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      <button class="icon-btn red" data-action="logout" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="demo-note" id="demo-note" hidden>Modo demo: los datos se guardan solo en este navegador.</div>
+
+    <!-- ========== INVENTARIO ========== -->
+    <section class="page" id="page-inventario" hidden>
+      <div class="hero">
+        <span class="hero-ic"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg></span>
+        <div class="hero-txt">
+          <h1>Inventario</h1>
+          <p>Cada modelo con sus colores. Toca una cartera para <b>ver qué colores quedan, venderla o editarla</b>.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-action="new-item"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar cartera</button>
+          <button class="btn btn-outline hide-sm" data-action="export-inv"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar Excel</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi k-blue"><span>Modelos</span><b id="k-items">0</b></div>
+        <div class="kpi k-green"><span>Colores disponibles</span><b id="k-colors">0</b></div>
+        <div class="kpi k-red"><span>Colores agotados</span><b id="k-out">0</b></div>
+        <div class="kpi k-indigo"><span>Unidades en tienda</span><b id="k-units">0</b></div>
+        <div class="kpi k-amber kpi-wide"><span>Valor del stock</span><b id="k-value">—</b></div>
+      </div>
+
+      <div class="panel toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          <input type="search" id="inv-q" placeholder="Busca: bandolera, cartera grande, una marca, un color o el código…" autocomplete="off" />
+        </label>
+        <div class="toolbar-row">
+          <div class="chips" id="inv-tabs">
+            <button data-f="todos" class="on">Todas</button>
+            <button data-f="disponible" class="c-green"><i></i>Con colores disponibles</button>
+            <button data-f="agotado" class="c-red"><i></i>Agotadas</button>
+          </div>
+          <div class="selects">
+            <label class="sel"><span>Tipo / modelo</span><select id="inv-modelo"><option value="">Todos</option></select></label>
+            <label class="sel"><span>Marca</span><select id="inv-marca"><option value="">Todas</option></select></label>
+            <label class="sel"><span>Ordenar por</span>
+              <select id="inv-sort">
+                <option value="recientes">Más recientes</option>
+                <option value="codigo">Código</option>
+                <option value="modelo">Modelo</option>
+                <option value="stock-asc">Menos unidades primero</option>
+                <option value="stock-desc">Más unidades primero</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="color-filter" id="inv-colors"></div>
+      </div>
+
+      <p class="count" id="inv-count"></p>
+      <div class="tiles" id="inv-grid"></div>
+      <div class="empty" id="inv-empty" hidden>
+        <span class="empty-ic"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg></span>
+        <h3 id="inv-empty-title">Aún no hay carteras</h3>
+        <p class="muted" id="inv-empty-text">Registra el primer modelo con sus colores.</p>
+        <button class="btn btn-primary" data-action="new-item" id="inv-empty-btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar cartera</button>
+      </div>
+      <div class="tiles" id="inv-skeleton"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    </section>
+
+    <!-- ========== VENDER ========== -->
+    <section class="page" id="page-vender" hidden>
+      <div class="hero">
+        <span class="hero-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+        <div class="hero-txt">
+          <h1>Nueva venta</h1>
+          <p><b>1.</b> Busca la cartera y toca <b>el color</b> que se lleva &nbsp;<b>2.</b> Elige cómo paga &nbsp;<b>3.</b> Registra la venta.</p>
+        </div>
+      </div>
+
+      <div class="pos">
+        <div class="pos-list panel">
+          <label class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            <input type="search" id="pos-q" placeholder="Busca: bandolera, marca, color o código…" autocomplete="off" />
+          </label>
+          <label class="check"><input type="checkbox" id="pos-instock" checked /> Mostrar solo las que tienen stock</label>
+          <ul class="rows" id="pos-rows"></ul>
+        </div>
+
+        <div class="cart-backdrop" id="cart-backdrop"></div>
+        <aside class="cart" id="cart" aria-label="Venta actual">
+          <div class="cart-head">
+            <h2><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Venta actual</h2>
+            <div>
+              <button class="btn btn-soft-red btn-sm" id="cart-clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Vaciar</button>
+              <button class="icon-btn only-sm" id="cart-close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+          </div>
+          <ul class="cart-lines" id="cart-lines"></ul>
+          <div class="cart-empty" id="cart-empty">
+            <span class="empty-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+            <p>Todavía no agregaste carteras.<br />Toca el <b>color</b> que se lleva el cliente.</p>
+          </div>
+
+          <div class="cart-foot" id="cart-foot">
+            <dl class="totals">
+              <div><dt>Precio normal</dt><dd id="t-list">—</dd></div>
+              <div id="t-disc-row" class="disc"><dt>Rebaja</dt><dd id="t-disc">—</dd></div>
+              <div class="grand"><dt>Total a cobrar</dt><dd id="t-total">—</dd></div>
+            </dl>
+
+            <div class="step">
+              <h3><span class="step-n">1</span>¿Cómo paga el cliente?</h3>
+              <div class="pay" id="pay-methods"></div>
+
+              <div class="pay-box pay-cash" id="pay-cash" hidden>
+                <label class="field"><span>¿Con cuánto paga? <em>(opcional, para calcular el cambio)</em></span>
+                  <div class="money-in"><span data-cur></span><input id="cash-recibido" inputmode="decimal" placeholder="0.00" /></div>
+                </label>
+                <p class="change" id="cash-change" hidden></p>
+              </div>
+
+              <div class="pay-box pay-mix" id="pay-mix" hidden>
+                <div class="row-2">
+                  <label class="field"><span><i class="mdot cash"></i> En efectivo</span>
+                    <div class="money-in"><span data-cur></span><input id="mix-efectivo" inputmode="decimal" placeholder="0.00" /></div>
+                  </label>
+                  <div class="field"><span><i class="mdot qr"></i> Por QR</span>
+                    <div class="money-out" id="mix-qr">—</div>
+                  </div>
+                </div>
+                <p class="hint">Escribe cuánto paga en efectivo; el resto se cobra por QR.</p>
+              </div>
+
+              <div class="pay-box pay-qr" id="pay-qr" hidden>
+                <div class="qr-wrap" id="qr-wrap">
+                  <img id="qr-img" alt="Código QR para pagar" hidden />
+                  <label class="qr-empty" id="qr-empty">
+                    <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2h-2z"/></svg>
+                    <b>Sube la imagen de tu QR</b>
+                    <small>Solo una vez. Se verá aquí en cada venta con QR.</small>
+                    <input type="file" accept="image/*" id="qr-input" hidden />
+                  </label>
+                </div>
+                <div class="qr-info">
+                  <span>Monto a pagar por QR</span>
+                  <b id="qr-amount">—</b>
+                  <div class="qr-btns" id="qr-btns" hidden>
+                    <button type="button" class="btn btn-qr btn-sm" id="qr-zoom"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ver en grande</button>
+                    <label class="btn btn-outline btn-sm">Cambiar QR<input type="file" accept="image/*" id="qr-input-2" hidden /></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step">
+              <h3><span class="step-n">2</span>Datos de la venta <em>(opcional)</em></h3>
+              <div class="row-2">
+                <label class="field"><span>¿Quién vende?</span><input id="sale-vendedor" maxlength="60" placeholder="Nombre del vendedor" list="dl-vendedores" /></label>
+                <label class="field"><span>¿A quién se vende?</span><input id="sale-cliente" maxlength="80" placeholder="Nombre del cliente" list="dl-clientes" /></label>
+              </div>
+              <datalist id="dl-vendedores"></datalist><datalist id="dl-clientes"></datalist>
+              <div class="row-2">
+                <label class="field"><span>Celular del cliente</span><input id="sale-telefono" maxlength="20" inputmode="tel" placeholder="Ej.: 70000000" /></label>
+                <label class="field"><span>Nota</span><input id="sale-nota" maxlength="160" placeholder="Ej.: con caja de regalo" /></label>
+              </div>
+            </div>
+
+            <p class="form-error" id="sale-error" hidden></p>
+            <button class="btn btn-sell btn-block btn-xl" id="sale-submit"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg><span>Registrar venta</span></button>
+          </div>
+        </aside>
+      </div>
+
+      <button class="cart-bar" id="cart-bar" hidden>
+        <span><b id="cb-count">0</b> <span id="cb-label">carteras</span></span>
+        <span class="cb-total">Cobrar <span id="cb-total">Bs 0</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+      </button>
+    </section>
+
+    <!-- ========== VENTAS ========== -->
+    <section class="page" id="page-ventas" hidden>
+      <div class="hero">
+        <span class="hero-ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span>
+        <div class="hero-txt">
+          <h1>Ventas</h1>
+          <p>Lo que vendiste, cuánto entró en <b>efectivo</b> y por <b>QR</b>. Toca una venta para ver el detalle.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-outline" data-action="export-sales"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar Excel</button>
+        </div>
+      </div>
+      <div class="chips chips-lg" id="sales-period">
+        <button data-p="hoy" class="on">Hoy</button>
+        <button data-p="7d">Últimos 7 días</button>
+        <button data-p="mes">Este mes</button>
+        <button data-p="todo">Todo</button>
+      </div>
+      <div class="kpis kpis-6">
+        <div class="kpi k-orange big"><span>Total vendido</span><b id="s-total">—</b></div>
+        <div class="kpi k-green"><span><i class="mdot cash"></i>Efectivo</span><b id="s-cash">—</b></div>
+        <div class="kpi k-sky"><span><i class="mdot qr"></i>QR</span><b id="s-qr">—</b></div>
+        <div class="kpi k-slate"><span>N.º de ventas</span><b id="s-count">0</b></div>
+        <div class="kpi k-indigo"><span>Carteras vendidas</span><b id="s-units">0</b></div>
+        <div class="kpi k-red"><span>Rebajas dadas</span><b id="s-disc">—</b></div>
+      </div>
+      <div id="sales-list" class="sales"></div>
+      <div class="empty" id="sales-empty" hidden>
+        <span class="empty-ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span>
+        <h3>Sin ventas en este periodo</h3>
+        <p class="muted">Las ventas que registres aparecerán aquí.</p>
+        <a class="btn btn-sell" href="#vender"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Hacer una venta</a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <a href="#inventario" data-nav="inventario" class="nav-inv"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg></span><span>Inventario</span></a>
+    <a href="#vender" data-nav="vender" class="nav-sell"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span>Vender</span><b class="nav-badge" data-cart-count hidden></b></a>
+    <a href="#ventas" data-nav="ventas" class="nav-sales"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span><span>Ventas</span></a>
+  </nav>
+</div>
+
+<!-- ================= DIALOGOS ================= -->
+
+<!-- Detalle de cartera -->
+<dialog class="sheet" id="dlg-detail">
+  <div class="sheet-in">
+    <button class="icon-btn sheet-x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="detail" id="detail-body"></div>
+  </div>
+</dialog>
+
+<!-- Crear / editar -->
+<dialog class="sheet" id="dlg-item">
+  <form class="sheet-in form" id="item-form" novalidate>
+    <div class="sheet-head">
+      <h2 id="item-title">Nueva cartera</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+
+    <div class="photo">
+      <div class="photo-box" id="photo-box">
+        <img id="photo-img" alt="" hidden />
+        <label class="photo-empty" id="photo-empty">
+          <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <b>Foto de referencia</b>
+          <small>Toca aquí para tomar o elegir una foto</small>
+          <input type="file" accept="image/*" id="photo-input" hidden />
+        </label>
+        <span class="picker-hint" id="picker-hint" hidden>Toca la cartera para tomar su color</span>
+      </div>
+      <div class="photo-actions" id="photo-actions" hidden>
+        <label class="btn btn-outline btn-sm">Cambiar foto<input type="file" accept="image/*" id="photo-input-2" hidden /></label>
+        <button type="button" class="btn btn-soft btn-sm" id="photo-pick">Tomar color de la foto</button>
+        <button type="button" class="btn btn-soft-red btn-sm" id="photo-remove">Quitar foto</button>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <label class="field"><span>Código *</span><input name="codigo" required maxlength="40" placeholder="CB-101" autocapitalize="characters" /></label>
+      <label class="field"><span>Marca</span><input name="marca" maxlength="60" list="dl-marcas" placeholder="Ej.: Cuoio" /></label>
+    </div>
+    <label class="field"><span>Modelo / tipo *</span><input name="modelo" required maxlength="80" list="dl-modelos" placeholder="Ej.: Bandolera, cartera grande de 3 piezas…" /></label>
+    <datalist id="dl-modelos"></datalist><datalist id="dl-marcas"></datalist><datalist id="dl-colores"></datalist>
+    <label class="field"><span>Precio</span><input type="number" name="precio" min="0" step="0.01" inputmode="decimal" placeholder="0.00" /></label>
+
+    <div class="field vfield">
+      <span>Colores y cantidad de cada uno *</span>
+      <ul class="vform" id="vf-list"></ul>
+      <button type="button" class="btn btn-outline btn-sm vf-add" id="vf-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar otro color</button>
+      <p class="vf-summary" id="vf-summary"></p>
+      <small class="hint" id="vf-hint"></small>
+    </div>
+    <label class="field"><span>Notas</span><textarea name="notas" rows="2" maxlength="500" placeholder="Material, proveedor, ubicación…"></textarea></label>
+
+    <p class="form-error" id="item-error" hidden></p>
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+      <button type="submit" class="btn btn-primary" id="item-submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Historial -->
+<dialog class="sheet" id="dlg-history">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <div><h2>Historial</h2><p class="muted sm" id="history-sub"></p></div>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <ul class="hist" id="history-list"></ul>
+  </div>
+</dialog>
+
+<!-- Detalle de venta -->
+<dialog class="sheet" id="dlg-sale">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <div><h2 id="sale-title">Venta</h2><p class="muted sm" id="sale-sub"></p></div>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="sale-body"></div>
+    <div class="sheet-foot" id="sale-actions"></div>
+  </div>
+</dialog>
+
+<!-- QR en grande -->
+<dialog class="sheet sheet-qr" id="dlg-qr">
+  <div class="sheet-in qr-big">
+    <button class="icon-btn sheet-x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <p class="qr-big-label">Escanea para pagar</p>
+    <b class="qr-big-amount" id="qr-big-amount"></b>
+    <img id="qr-big-img" alt="Código QR para pagar" />
+    <button class="btn btn-outline btn-block" data-close>Listo</button>
+  </div>
+</dialog>
+
+<!-- Confirmación -->
+<dialog class="sheet sheet-sm" id="dlg-confirm">
+  <form method="dialog" class="sheet-in">
+    <h2 id="confirm-title"></h2>
+    <p class="muted" id="confirm-text"></p>
+    <div class="sheet-foot">
+      <button value="cancel" class="btn btn-outline">Cancelar</button>
+      <button value="ok" class="btn btn-danger" id="confirm-ok">Eliminar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="colors.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -107,8 +107,8 @@
     </div>
     <nav class="side-nav">
       <a href="#inventario" data-nav="inventario" class="nav-inv"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg></span><span class="nav-txt"><b>Inventario</b><small>Ver y agregar carteras</small></span></a>
-      <a href="#vender" data-nav="vender" class="nav-sell"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span class="nav-txt"><b>Vender</b><small>Registrar una venta</small></span><b class="nav-badge" data-cart-count hidden></b></a>
-      <a href="#ventas" data-nav="ventas" class="nav-sales"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span><span class="nav-txt"><b>Ventas</b><small>Historial y totales</small></span></a>
+      <a href="#vender" data-nav="vender" class="nav-sell"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg></span><span class="nav-txt"><b>Vender</b><small>Carrito de venta</small></span><b class="nav-badge" data-cart-count hidden></b></a>
+      <a href="#ventas" data-nav="ventas" class="nav-sales"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="nav-txt"><b>Historial</b><small>Ventas hechas y totales</small></span></a>
     </nav>
     <div class="side-foot">
       <div class="side-user"><span class="avatar" id="user-avatar">?</span><div><b id="user-name"></b><small id="user-email"></small></div></div>
@@ -193,42 +193,53 @@
       <div class="tiles" id="inv-skeleton"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
     </section>
 
-    <!-- ========== VENDER ========== -->
+    <!-- ========== VENDER (carrito) ========== -->
     <section class="page" id="page-vender" hidden>
       <div class="hero">
-        <span class="hero-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+        <span class="hero-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg></span>
         <div class="hero-txt">
-          <h1>Nueva venta</h1>
-          <p><b>1.</b> Busca la cartera y toca <b>el color</b> que se lleva &nbsp;<b>2.</b> Elige cómo paga &nbsp;<b>3.</b> Registra la venta.</p>
+          <h1>Vender</h1>
+          <p>Toca la cartera, <b>elige el color</b> y agrégala al carrito. Al final, cobra desde el carrito.</p>
         </div>
       </div>
 
       <div class="pos">
-        <div class="pos-list panel">
-          <label class="search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-            <input type="search" id="pos-q" placeholder="Busca: bandolera, marca, color o código…" autocomplete="off" />
-          </label>
-          <label class="check"><input type="checkbox" id="pos-instock" checked /> Mostrar solo las que tienen stock</label>
-          <ul class="rows" id="pos-rows"></ul>
+        <div class="pos-list">
+          <div class="panel pos-tools">
+            <label class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+              <input type="search" id="pos-q" placeholder="Busca: bandolera, marca, color o código…" autocomplete="off" />
+            </label>
+            <div class="pos-tools-row">
+              <div class="price-mode" role="radiogroup" aria-label="Tipo de precio">
+                <button type="button" role="radio" data-pm="menor" aria-checked="true" class="on">Por menor</button>
+                <button type="button" role="radio" data-pm="mayor" aria-checked="false">Por mayor</button>
+              </div>
+              <label class="check"><input type="checkbox" id="pos-instock" checked /> Solo con stock</label>
+            </div>
+          </div>
+          <div class="shop" id="pos-rows"></div>
         </div>
 
         <div class="cart-backdrop" id="cart-backdrop"></div>
-        <aside class="cart" id="cart" aria-label="Venta actual">
+        <aside class="cart" id="cart" aria-label="Carrito">
           <div class="cart-head">
-            <h2><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Venta actual</h2>
+            <h2><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg>Carrito <span class="pm-tag" id="cart-pm" hidden>Por mayor</span></h2>
             <div>
               <button class="btn btn-soft-red btn-sm" id="cart-clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Vaciar</button>
-              <button class="icon-btn only-sm" id="cart-close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <button class="icon-btn only-sm" id="cart-close" aria-label="Cerrar carrito"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
           </div>
           <ul class="cart-lines" id="cart-lines"></ul>
           <div class="cart-empty" id="cart-empty">
-            <span class="empty-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
-            <p>Todavía no agregaste carteras.<br />Toca el <b>color</b> que se lleva el cliente.</p>
+            <span class="empty-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg></span>
+            <p><b>Tu carrito está vacío.</b><br />Toca una cartera y elige su color.</p>
           </div>
-
           <div class="cart-foot" id="cart-foot">
+            <div class="price-mode price-mode-cart" role="radiogroup" aria-label="Tipo de precio">
+              <button type="button" role="radio" data-pm="menor" aria-checked="true" class="on">Precio por menor</button>
+              <button type="button" role="radio" data-pm="mayor" aria-checked="false">Precio por mayor</button>
+            </div>
             <dl class="totals">
               <div><dt>Precio normal</dt><dd id="t-list">—</dd></div>
               <div id="t-disc-row" class="disc"><dt>Rebaja</dt><dd id="t-disc">—</dd></div>
@@ -299,17 +310,17 @@
       </div>
 
       <button class="cart-bar" id="cart-bar" hidden>
-        <span><b id="cb-count">0</b> <span id="cb-label">carteras</span></span>
-        <span class="cb-total">Cobrar <span id="cb-total">Bs 0</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+        <span class="cb-left" aria-label="Ver carrito"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg><span>Ver carrito (<b id="cb-count">0</b>)</span><span id="cb-label" hidden></span></span>
+        <span class="cb-total"><span id="cb-total">Bs 0</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
     </section>
 
     <!-- ========== VENTAS ========== -->
     <section class="page" id="page-ventas" hidden>
       <div class="hero">
-        <span class="hero-ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span>
+        <span class="hero-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
         <div class="hero-txt">
-          <h1>Ventas</h1>
+          <h1>Historial de ventas</h1>
           <p>Lo que vendiste, cuánto entró en <b>efectivo</b> y por <b>QR</b>. Toca una venta para ver el detalle.</p>
         </div>
         <div class="hero-actions">
@@ -342,8 +353,8 @@
 
   <nav class="tabbar">
     <a href="#inventario" data-nav="inventario" class="nav-inv"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg></span><span>Inventario</span></a>
-    <a href="#vender" data-nav="vender" class="nav-sell"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span>Vender</span><b class="nav-badge" data-cart-count hidden></b></a>
-    <a href="#ventas" data-nav="ventas" class="nav-sales"><span class="nav-ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span><span>Ventas</span></a>
+    <a href="#vender" data-nav="vender" class="nav-sell"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg></span><span>Vender</span><b class="nav-badge" data-cart-count hidden></b></a>
+    <a href="#ventas" data-nav="ventas" class="nav-sales"><span class="nav-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span>Historial</span></a>
   </nav>
 </div>
 
@@ -389,7 +400,10 @@
     </div>
     <label class="field"><span>Modelo / tipo *</span><input name="modelo" required maxlength="80" list="dl-modelos" placeholder="Ej.: Bandolera, cartera grande de 3 piezas…" /></label>
     <datalist id="dl-modelos"></datalist><datalist id="dl-marcas"></datalist><datalist id="dl-colores"></datalist>
-    <label class="field"><span>Precio</span><input type="number" name="precio" min="0" step="0.01" inputmode="decimal" placeholder="0.00" /></label>
+    <div class="row-2">
+      <label class="field"><span>Precio por menor</span><input type="number" name="precio" min="0" step="0.01" inputmode="decimal" placeholder="0.00" /></label>
+      <label class="field"><span>Precio por mayor</span><input type="number" name="precio_mayor" min="0" step="0.01" inputmode="decimal" placeholder="Opcional" /></label>
+    </div>
 
     <div class="field vfield">
       <span>Colores y cantidad de cada uno *</span>
@@ -412,10 +426,32 @@
 <dialog class="sheet" id="dlg-history">
   <div class="sheet-in">
     <div class="sheet-head">
-      <div><h2>Historial</h2><p class="muted sm" id="history-sub"></p></div>
+      <div><h2>Movimientos</h2><p class="muted sm" id="history-sub"></p></div>
       <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <ul class="hist" id="history-list"></ul>
+  </div>
+</dialog>
+
+<!-- Elegir color para el carrito -->
+<dialog class="sheet" id="dlg-pick">
+  <div class="sheet-in">
+    <button class="icon-btn sheet-x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="pick-head">
+      <div class="thumb pick-thumb" id="pick-thumb"></div>
+      <div><span class="tile-code" id="pick-code"></span><h2 id="pick-name"></h2><p class="pick-price" id="pick-price"></p></div>
+    </div>
+    <h3 class="pick-label"><span class="step-n">1</span>Elige el color</h3>
+    <div class="pick-colors" id="pick-colors" role="radiogroup" aria-label="Color"></div>
+    <h3 class="pick-label"><span class="step-n">2</span>¿Cuántas lleva?</h3>
+    <div class="pick-qty">
+      <div class="stepper"><button type="button" data-pq="-1" aria-label="Menos">−</button><input id="pick-qty" inputmode="numeric" value="1" aria-label="Cantidad" /><button type="button" data-pq="1" aria-label="Más">+</button></div>
+      <span class="muted" id="pick-left"></span>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+      <button type="button" class="btn btn-sell" id="pick-add" disabled><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg><span>Elige un color</span></button>
+    </div>
   </div>
 </dialog>
 

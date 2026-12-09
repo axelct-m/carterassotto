@@ -53,6 +53,7 @@
     stock: '<svg viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>',
     hist: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    cart: '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H7"/></svg>',
     bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>',
     share: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></svg>',
@@ -72,6 +73,8 @@
     const t = document.createElement("div");
     t.className = "toast" + (type === "error" ? " err" : "");
     t.textContent = msg;
+    // solo un aviso a la vez, para no tapar la pantalla
+    $$("#toasts .toast").forEach((x) => x.remove());
     $("#toasts").appendChild(t);
     setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 300); }, type === "error" ? 5000 : 2600);
   }
@@ -88,7 +91,7 @@
     if (/rate limit|too many/i.test(m)) return "Demasiados intentos. Espera un minuto y vuelve a probar.";
     if (/invalid.*email|Unable to validate email/i.test(m)) return "Ese correo no es válido.";
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Sin conexión. Revisa tu internet.";
-    if (/cartera_colores|ajustar_color|variante_id|marca|registrar_venta|anular_venta|venta_items|ventas|imagen_url|ajustes|vendedor|monto_/i.test(m) && /not find|does not exist|schema cache/i.test(m)) return "Falta actualizar la base de datos: ejecuta supabase/schema.sql en Supabase.";
+    if (/precio_mayor|por_mayor|cartera_colores|ajustar_color|variante_id|marca|registrar_venta|anular_venta|venta_items|ventas|imagen_url|ajustes|vendedor|monto_/i.test(m) && /not find|does not exist|schema cache/i.test(m)) return "Falta actualizar la base de datos: ejecuta supabase/schema.sql en Supabase.";
     if (/Bucket not found/i.test(m)) return "Falta crear el espacio de fotos: ejecuta supabase/schema.sql en Supabase.";
     if (/JWT|row-level security|permission denied/i.test(m)) return "Tu sesión expiró o no tienes permiso. Vuelve a entrar.";
     return m;
@@ -161,7 +164,7 @@
       async sell(items, d) {
         return ok(await sb.rpc("registrar_venta", {
           p_items: items, p_cliente: d.cliente || null, p_metodo: d.metodo, p_nota: d.nota || null,
-          p_vendedor: d.vendedor || null, p_cliente_telefono: d.telefono || null, p_efectivo: d.efectivo ?? null,
+          p_vendedor: d.vendedor || null, p_cliente_telefono: d.telefono || null, p_efectivo: d.efectivo ?? null, p_por_mayor: !!d.porMayor,
         }));
       },
       async voidSale(id) { return ok(await sb.rpc("anular_venta", { p_venta_id: id })); },
@@ -184,23 +187,23 @@
   }
 
   function demoStore() {
-    const KEY = "inv-carteras-demo-v7";
+    const KEY = "inv-carteras-demo-v8";
     const load = () => JSON.parse(localStorage.getItem(KEY) || "null");
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { toast("El modo demo se quedó sin espacio para fotos.", "error"); } };
     let db = load();
     if (!db) {
       const seed = [
-        ["CB-101", "Cartera grande de 3 piezas", "Cuoio", 320, [["Negro", 4], ["Camel", 3], ["Vino", 0]]],
-        ["CB-201", "Bandolera mini", "Bella", 210, [["Terracota", 0], ["Verde salvia", 2], ["Rosa palo", 1]]],
-        ["CB-301", "Clutch de fiesta", "Bella", 180, [["Dorado", 2], ["Negro", 1]]],
-        ["CB-401", "Cartera shopper", "Valentina", 260, [["Apricot", 3], ["Azul petróleo", 2], ["Camel", 1]]],
-        ["CB-501", "Mochila pequeña", "Cuoio", 230, [["Negro", 0], ["Rosa palo", 0]]],
+        ["CB-101", "Cartera grande de 3 piezas", "Cuoio", 320, 260, [["Negro", 4], ["Camel", 3], ["Vino", 0]]],
+        ["CB-201", "Bandolera mini", "Bella", 210, 170, [["Terracota", 0], ["Verde salvia", 2], ["Rosa palo", 1]]],
+        ["CB-301", "Clutch de fiesta", "Bella", 180, 140, [["Dorado", 2], ["Negro", 1]]],
+        ["CB-401", "Cartera shopper", "Valentina", 260, 210, [["Apricot", 3], ["Azul petróleo", 2], ["Camel", 1]]],
+        ["CB-501", "Mochila pequeña", "Cuoio", 230, null, [["Negro", 0], ["Rosa palo", 0]]],
       ];
       const now = Date.now();
-      db = { seq: 1, movimientos: [], ventas: [], carteras: seed.map(([codigo, modelo, marca, precio, cols], i) => {
+      db = { seq: 1, movimientos: [], ventas: [], carteras: seed.map(([codigo, modelo, marca, precio, precio_mayor, cols], i) => {
         const id = uid(), t = new Date(now - i * 6e4).toISOString();
         const colores = cols.map(([color, stock], j) => ({ id: uid(), cartera_id: id, color, color_hex: Col.find(color) || "#a8a29e", stock, orden: j }));
-        return { id, codigo, modelo, marca, precio, notas: null, imagen_url: null, colores, stock: colores.reduce((s, v) => s + v.stock, 0), created_at: t, updated_at: t };
+        return { id, codigo, modelo, marca, precio, precio_mayor, notas: null, imagen_url: null, colores, stock: colores.reduce((s, v) => s + v.stock, 0), created_at: t, updated_at: t };
       }) };
       save();
     }
@@ -241,12 +244,12 @@
         for (const it of items) { const { c, v } = findVar(it.variante_id); const need = items.filter((x) => x.variante_id === v.id).reduce((s, x) => s + x.cantidad, 0); if (need > v.stock) throw new Error(`Stock insuficiente de ${c.codigo} en ${v.color}: quedan ${v.stock} unidades`); }
         const tot = round2(items.reduce((s, it) => s + it.cantidad * it.precio, 0)), k = payKind(d.metodo);
         if (k === "mix" && (!(d.efectivo >= 0) || d.efectivo > tot)) throw new Error("El monto en efectivo debe estar entre 0 y el total de la venta");
-        const sale = { id: db.seq++, cliente: d.cliente || null, cliente_telefono: d.telefono || null, vendedor: d.vendedor || null, metodo_pago: d.metodo, nota: d.nota || null, anulada: false, created_at: new Date().toISOString(), usuario_email: null, venta_items: [],
+        const sale = { id: db.seq++, cliente: d.cliente || null, cliente_telefono: d.telefono || null, vendedor: d.vendedor || null, metodo_pago: d.metodo, nota: d.nota || null, por_mayor: !!d.porMayor, anulada: false, created_at: new Date().toISOString(), usuario_email: null, venta_items: [],
           monto_efectivo: k === "mix" ? round2(d.efectivo) : k === "cash" ? tot : k === "qr" ? 0 : null,
           monto_qr: k === "mix" ? round2(tot - d.efectivo) : k === "qr" ? tot : k === "cash" ? 0 : null };
         items.forEach((it, i) => {
           const { c, v } = findVar(it.variante_id), ant = v.stock; v.stock -= it.cantidad; sum(c);
-          sale.venta_items.push({ id: i + 1, venta_id: sale.id, cartera_id: c.id, variante_id: v.id, codigo: c.codigo, modelo: c.modelo + (c.marca ? " · " + c.marca : ""), color: v.color, color_hex: v.color_hex, imagen_url: c.imagen_url, cantidad: it.cantidad, precio_lista: c.precio, precio_unitario: it.precio, subtotal: round2(it.cantidad * it.precio) });
+          sale.venta_items.push({ id: i + 1, venta_id: sale.id, cartera_id: c.id, variante_id: v.id, codigo: c.codigo, modelo: c.modelo + (c.marca ? " · " + c.marca : ""), color: v.color, color_hex: v.color_hex, imagen_url: c.imagen_url, cantidad: it.cantidad, precio_lista: d.porMayor && c.precio_mayor != null ? c.precio_mayor : c.precio, precio_unitario: it.precio, subtotal: round2(it.cantidad * it.precio) });
           mov(c, v, "salida", it.cantidad, ant, `Venta #${sale.id}`, sale.id);
         });
         sale.total = tot; db.ventas.unshift(sale); save(); return wait(sale);
@@ -274,6 +277,7 @@
     pos: { q: "", instock: true },
     cart: JSON.parse(localStorage.getItem("inv-cart-v7") || "[]"), // [{vid (color), cantidad, precio}]
     metodo: METODOS[0],
+    priceMode: localStorage.getItem("inv-price-mode") === "mayor" ? "mayor" : "menor",
     qrUrl: CFG.QR_IMAGEN_URL || null,
     user: null, userName: "",
     sales: [], period: "hoy",
@@ -284,11 +288,13 @@
   const fixRow = (c) => {
     const colores = (c.cartera_colores || c.colores || []).map((v) => ({ ...v, stock: Number(v.stock) || 0 }))
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
-    const r = { ...c, colores, precio: c.precio == null ? null : Number(c.precio) };
+    const r = { ...c, colores, precio: c.precio == null ? null : Number(c.precio), precio_mayor: c.precio_mayor == null ? null : Number(c.precio_mayor) };
     delete r.cartera_colores;
     r.stock = colores.reduce((s, v) => s + v.stock, 0);
     return r;
   };
+  // precio según el tipo de venta elegido (por menor / por mayor)
+  const unitPrice = (c, mode = S.priceMode) => (mode === "mayor" && c.precio_mayor != null ? c.precio_mayor : c.precio) ?? 0;
   const findVar = (vid) => { for (const c of S.items) { const v = c.colores.find((x) => x.id === vid); if (v) return { c, v }; } return null; };
   function upsert(row) { row = fixRow(row); const i = S.items.findIndex((x) => x.id === row.id); if (i >= 0) S.items[i] = row; else S.items.unshift(row); }
   const uniq = (k) => [...new Set(S.items.map((c) => c[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
@@ -355,7 +361,7 @@
         <div class="tile-name">${esc(c.modelo)}</div>
         ${swatches(c)}
         <span class="tile-colors">${colorsLine(c)}</span>
-        <div class="tile-foot"><span class="tile-price">${c.precio != null ? money(c.precio) : "Sin precio"}</span>${stockBadge(c)}</div>
+        <div class="tile-foot"><span class="tile-price">${c.precio != null ? money(c.precio) : "Sin precio"}${c.precio_mayor != null ? `<small>Por mayor ${money(c.precio_mayor)}</small>` : ""}</span>${stockBadge(c)}</div>
       </div>
     </article>`;
   }
@@ -437,37 +443,37 @@
       <h2>${esc(c.modelo)}</h2>
       <div class="detail-meta">
         <span class="price">${c.precio != null ? money(c.precio) : "Sin precio"}</span>
+        ${c.precio_mayor != null ? `<span class="price-mayor">Por mayor <b>${money(c.precio_mayor)}</b></span>` : ""}
         ${stockBadge(c)}
       </div>
       <dl class="detail-stock">
         <div><dt>Colores disponibles</dt><dd>${on} <small>de ${all}</small></dd></div>
         <div><dt>Unidades en tienda</dt><dd>${c.stock}</dd></div>
       </dl>
-      <h3 class="vhead">Colores <span>Toca “Vender” en el color que se lleva el cliente</span></h3>
+      <button class="btn btn-sell btn-block btn-lg detail-sell" data-d="sell" ${c.stock > 0 ? "" : "disabled"}>${IC.cart}${c.stock > 0 ? "Elegir color y agregar al carrito" : "Agotada: no se puede vender"}</button>
+      <h3 class="vhead">Colores de este modelo</h3>
       <ul class="vlist">${c.colores.map((v) => {
         const inCart = S.cart.find((x) => x.vid === v.id)?.cantidad || 0;
         return `<li class="${v.stock > 0 ? "" : "out"}">
           <i class="dot" style="background:${validHex(v.color_hex)}"></i>
           <span class="vname">${esc(v.color)}</span>
           ${v.stock > 0 ? `<span class="vqty">${v.stock} ${v.stock === 1 ? "unidad" : "unidades"}${inCart ? ` · ${inCart} en la venta` : ""}</span>` : '<span class="vqty out">Agotado</span>'}
-          <button class="btn btn-sell btn-sm" data-sellv="${esc(v.id)}" ${v.stock - inCart > 0 ? "" : "disabled"}>${IC.plus}Vender</button>
         </li>`;
       }).join("") || '<li class="muted">Esta cartera no tiene colores. Toca “Editar” para agregarlos.</li>'}</ul>
       ${c.notas ? `<p class="detail-notes">${esc(c.notas)}</p>` : ""}
       <div class="detail-actions">
         <button class="act a-blue" data-d="edit">${IC.edit}<span>Editar<small>Datos, colores, cantidades</small></span></button>
-        <button class="act a-slate" data-d="history">${IC.hist}<span>Historial<small>Ventas y cambios</small></span></button>
+        <button class="act a-slate" data-d="history">${IC.hist}<span>Movimientos<small>Ventas y cambios</small></span></button>
         <button class="act a-red" data-d="delete">${IC.trash}<span>Eliminar<small>Borrar este modelo</small></span></button>
       </div>`;
     open("#dlg-detail");
   }
   $("#detail-body").addEventListener("click", async (e) => {
-    const sv = e.target.closest("[data-sellv]");
-    if (sv) { const r = findVar(sv.dataset.sellv); if (r) { addToCart(r.v.id); toast(`${r.c.modelo} · ${r.v.color} agregada a la venta`); openDetail(byId(r.c.id)); } return; }
     const b = e.target.closest("[data-d]"); if (!b) return;
     const c = byId(detailId); if (!c) return;
     const a = b.dataset.d;
     if (a === "edit") { close("#dlg-detail"); return openItem(c); }
+    if (a === "sell") { close("#dlg-detail"); return openPick(c); }
     if (a === "history") { close("#dlg-detail"); return openHistory(c); }
     if (a === "delete") {
       close("#dlg-detail");
@@ -570,6 +576,7 @@
     f.modelo.value = c?.modelo || "";
     f.marca.value = c?.marca || "";
     f.precio.value = c?.precio ?? "";
+    f.precio_mayor.value = c?.precio_mayor ?? "";
     f.notas.value = c?.notas || "";
     VL.innerHTML = "";
     if (c?.colores.length) c.colores.forEach((v) => addVrow({ ...v, stock0: v.stock }));
@@ -633,12 +640,14 @@
       modelo: f.modelo.value.trim().replace(/^./, (x) => x.toUpperCase()),
       marca: f.marca.value.trim() || null,
       precio: f.precio.value === "" ? null : round2(Math.max(0, num(f.precio.value))),
+      precio_mayor: f.precio_mayor.value === "" ? null : round2(Math.max(0, num(f.precio_mayor.value))),
       notas: f.notas.value.trim() || null,
     };
     let bad = false;
     ["codigo", "modelo"].forEach((k) => { const x = !data[k]; f[k].classList.toggle("bad", x); bad ||= x; });
     if (bad) return showErr($("#item-error"), "Completa el código y el modelo.");
-    if (data.precio != null && !Number.isFinite(data.precio)) return showErr($("#item-error"), "El precio no es válido.");
+    if (data.precio != null && !Number.isFinite(data.precio)) return showErr($("#item-error"), "El precio por menor no es válido.");
+    if (data.precio_mayor != null && !Number.isFinite(data.precio_mayor)) return showErr($("#item-error"), "El precio por mayor no es válido.");
     if (S.items.some((x) => x.id !== editId && norm(x.codigo) === norm(data.codigo))) { f.codigo.classList.add("bad"); return showErr($("#item-error"), "Ya existe una cartera con ese código."); }
     // colores: se ignoran filas vacías nuevas; nombres sin repetir
     const rows = readRows().filter((r) => r.color || r.id);
@@ -693,7 +702,7 @@
     const r = findVar(vid); if (!r) return;
     const { c, v } = r, l = S.cart.find((x) => x.vid === vid);
     if (l) { if (l.cantidad + n > v.stock) return toast(`Solo hay ${v.stock} de ${c.codigo} en ${v.color}`, "error"); l.cantidad += n; }
-    else { if (v.stock < n) return toast(`${c.codigo} en ${v.color} está agotado`, "error"); S.cart.push({ vid, cantidad: n, precio: c.precio ?? 0 }); }
+    else { if (v.stock < n) return toast(`${c.codigo} en ${v.color} está agotado`, "error"); S.cart.push({ vid, cantidad: n, precio: unitPrice(c) }); }
     saveCart(); renderPOS(); renderBadges();
   }
   function renderBadges() {
@@ -703,23 +712,94 @@
 
   function renderPOS() {
     renderBadges();
+    renderPriceMode();
     if (S.page !== "vender") return;
     const list = S.items.filter((c) => (!S.pos.instock || c.stock > 0) && matches(c, S.pos.q))
-      .sort((a, b) => a.modelo.localeCompare(b.modelo, "es") || a.codigo.localeCompare(b.codigo, "es", { numeric: true }));
-    $("#pos-rows").innerHTML = list.length ? list.map((c) => `<li class="row ${c.stock <= 0 ? "off" : ""}" data-id="${esc(c.id)}">
-        <div class="thumb">${imgOrPh(c)}</div>
-        <div class="row-main"><div class="row-name">${esc(c.modelo)}</div>
-          <div class="row-sub"><span class="mono">${esc(c.codigo)}</span>${c.marca ? `<span>${esc(c.marca)}</span>` : ""}</div></div>
-        <div class="row-end"><div class="row-price">${c.precio != null ? money(c.precio) : "—"}<small>${colorsLine(c)}</small></div></div>
-        <div class="vchips">${c.colores.map((v) => {
-          const inCart = S.cart.find((x) => x.vid === v.id)?.cantidad || 0, left = v.stock - inCart;
-          return `<button class="vchip ${inCart ? "in" : ""} ${v.stock <= 0 ? "out" : ""}" data-vid="${esc(v.id)}" ${left > 0 ? "" : "disabled"} aria-label="Vender ${esc(c.modelo)} color ${esc(v.color)}">
-            <i class="dot" style="background:${validHex(v.color_hex)}"></i>${esc(v.color)}<em>${v.stock <= 0 ? "agotado" : inCart ? `${inCart} en venta` : v.stock}</em>${left > 0 ? IC.plus : ""}</button>`;
-        }).join("")}</div>
-      </li>`).join("")
-      : `<li class="muted" style="padding:24px 0">${S.items.length ? "No encontré carteras con eso. Prueba con el tipo, la marca, el código o el color." : "Primero registra carteras en Inventario."}</li>`;
+      .sort((a, b) => (b.stock > 0) - (a.stock > 0) || a.modelo.localeCompare(b.modelo, "es") || a.codigo.localeCompare(b.codigo, "es", { numeric: true }));
+    $("#pos-rows").innerHTML = list.length ? list.map((c) => {
+      const inCart = S.cart.filter((l) => c.colores.some((v) => v.id === l.vid)).reduce((s, l) => s + l.cantidad, 0);
+      const out = c.stock <= 0;
+      return `<button type="button" class="shop-card ${out ? "off" : ""} ${inCart ? "in" : ""}" data-id="${esc(c.id)}" ${out ? 'aria-disabled="true"' : ""}>
+        <span class="tile-img">${imgOrPh(c)}${out ? '<span class="badge tile-flag bad">Agotada</span>' : ""}${inCart ? `<span class="in-cart">${IC.cart}${inCart}</span>` : ""}</span>
+        <span class="tile-body">
+          <span class="tile-code">${esc(c.codigo)}${c.marca ? ` · ${esc(c.marca)}` : ""}</span>
+          <span class="tile-name">${esc(c.modelo)}</span>
+          ${swatches(c, 7)}
+          <span class="tile-colors">${colorsLine(c)}</span>
+          <span class="shop-foot"><span class="tile-price">${money(unitPrice(c))}${S.priceMode === "mayor" ? "<small>por mayor</small>" : ""}</span><span class="shop-cta">${out ? "Agotada" : "Elegir color"}</span></span>
+        </span>
+      </button>`;
+    }).join("")
+      : `<div class="empty shop-empty"><h3>${S.items.length ? "No encontré carteras con eso" : "Aún no hay carteras"}</h3><p class="muted">${S.items.length ? "Prueba con el tipo, la marca, el código o el color." : "Primero registra carteras en Inventario."}</p></div>`;
     renderCart();
   }
+
+  // ---------------- precio por menor / por mayor ----------------
+  function renderPriceMode() {
+    $$(".price-mode [data-pm]").forEach((b) => { const on = b.dataset.pm === S.priceMode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    $("#cart-pm").hidden = S.priceMode !== "mayor";
+  }
+  function setPriceMode(m) {
+    if (m === S.priceMode) return;
+    S.priceMode = m; localStorage.setItem("inv-price-mode", m);
+    // los precios del carrito pasan al nuevo tipo
+    S.cart.forEach((l) => { const r = findVar(l.vid); if (r) l.precio = unitPrice(r.c); });
+    saveCart(); renderPOS();
+    const sinMayor = m === "mayor" && cartLines().some((l) => l.c.precio_mayor == null);
+    toast(m === "mayor" ? (sinMayor ? "Precio por mayor. Las carteras sin precio por mayor mantienen el normal." : "Ahora vendes con precio por mayor") : "Ahora vendes con precio por menor");
+  }
+  $$(".price-mode").forEach((g) => g.addEventListener("click", (e) => { const b = e.target.closest("[data-pm]"); if (b) setPriceMode(b.dataset.pm); }));
+
+  // ---------------- elegir color (ventana) ----------------
+  const PK = { c: null, vid: null };
+  function openPick(c) {
+    if (!c) return;
+    PK.c = c;
+    const avail = colorsOn(c);
+    PK.vid = avail.length === 1 ? avail[0].id : null; // si hay un solo color, ya queda elegido
+    $("#pick-thumb").innerHTML = imgOrPh(c);
+    $("#pick-code").textContent = `${c.codigo}${c.marca ? " · " + c.marca : ""}`;
+    $("#pick-name").textContent = c.modelo;
+    $("#pick-price").innerHTML = `${money(unitPrice(c))}${S.priceMode === "mayor" ? " <small>por mayor</small>" : ""}`;
+    $("#pick-qty").value = 1;
+    renderPick();
+    open("#dlg-pick");
+  }
+  function renderPick() {
+    const c = PK.c; if (!c) return;
+    $("#pick-colors").innerHTML = c.colores.map((v) => {
+      const inCart = S.cart.find((x) => x.vid === v.id)?.cantidad || 0, left = v.stock - inCart, sel = v.id === PK.vid;
+      return `<button type="button" role="radio" aria-checked="${sel}" class="pcolor ${sel ? "on" : ""}" data-vid="${esc(v.id)}" ${left > 0 ? "" : "disabled"}>
+        <i class="pdot" style="--v:${validHex(v.color_hex)}"></i><b>${esc(v.color)}</b>
+        <small>${v.stock <= 0 ? "Agotado" : left <= 0 ? "Todo en el carrito" : `Quedan ${left}${inCart ? ` · ${inCart} en carrito` : ""}`}</small>
+      </button>`;
+    }).join("");
+    const r = PK.vid && findVar(PK.vid);
+    const left = r ? r.v.stock - (S.cart.find((x) => x.vid === PK.vid)?.cantidad || 0) : 0;
+    const q = $("#pick-qty"); let n = Math.max(1, parseInt(q.value, 10) || 1); if (r) n = Math.min(n, Math.max(1, left)); q.value = n;
+    $("#pick-left").textContent = r ? `de ${left} ${left === 1 ? "disponible" : "disponibles"} en ${r.v.color}` : "Primero elige el color";
+    $$("#dlg-pick [data-pq]").forEach((b) => (b.disabled = !r || (b.dataset.pq === "1" ? n >= left : n <= 1)));
+    q.disabled = !r;
+    $("#pick-add").disabled = !r || left <= 0;
+    $("#pick-add span").textContent = r ? `Agregar al carrito · ${money(unitPrice(c) * n)}` : "Elige un color";
+  }
+  $("#pick-colors").addEventListener("click", (e) => { const b = e.target.closest(".pcolor"); if (!b || b.disabled) return; PK.vid = b.dataset.vid; renderPick(); });
+  $("#pick-colors").addEventListener("keydown", (e) => {
+    if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) return;
+    const bs = $$(".pcolor:not([disabled])", $("#pick-colors")); if (!bs.length) return;
+    const i = bs.indexOf(document.activeElement), d = ["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1;
+    const nb = bs[(i + d + bs.length) % bs.length]; PK.vid = nb.dataset.vid; renderPick(); $(`.pcolor[data-vid="${nb.dataset.vid}"]`)?.focus(); e.preventDefault();
+  });
+  $("#dlg-pick").addEventListener("click", (e) => { const b = e.target.closest("[data-pq]"); if (!b) return; const q = $("#pick-qty"); q.value = Math.max(1, (parseInt(q.value, 10) || 1) + Number(b.dataset.pq)); renderPick(); });
+  $("#pick-qty").addEventListener("input", renderPick);
+  $("#pick-qty").addEventListener("focus", (e) => e.target.select());
+  $("#pick-add").addEventListener("click", () => {
+    const r = PK.vid && findVar(PK.vid); if (!r) return;
+    const n = Math.max(1, parseInt($("#pick-qty").value, 10) || 1);
+    addToCart(r.v.id, n);
+    close("#dlg-pick");
+    toast(`Agregada al carrito: ${r.c.modelo} · ${r.v.color}${n > 1 ? ` × ${n}` : ""}`);
+  });
 
   function renderCart() {
     const lines = cartLines();
@@ -727,7 +807,7 @@
     $("#cart-foot").hidden = !lines.length;
     $("#cart-clear").hidden = !lines.length;
     $("#cart-lines").innerHTML = lines.map((l) => {
-      const { c, v } = l, list = c.precio ?? null, disc = list != null && l.precio < list ? Math.round((1 - l.precio / list) * 100) : 0;
+      const { c, v } = l, list = c.precio == null && c.precio_mayor == null ? null : unitPrice(c), disc = list != null && l.precio < list ? Math.round((1 - l.precio / list) * 100) : 0;
       return `<li class="cline" data-id="${esc(v.id)}">
         <div class="thumb">${imgOrPh(c)}</div>
         <div class="cline-main"><div class="row-name">${esc(c.modelo)}</div><div class="row-sub"><i class="dot" style="background:${validHex(v.color_hex)}"></i><b>${esc(v.color)}</b><span class="mono">${esc(c.codigo)}</span>${c.marca ? `<span>${esc(c.marca)}</span>` : ""}</div></div>
@@ -744,7 +824,7 @@
   function totals() {
     const lines = cartLines();
     const total = lines.reduce((s, l) => s + l.cantidad * (Number(l.precio) || 0), 0);
-    const list = lines.reduce((s, l) => s + l.cantidad * (l.c.precio ?? (Number(l.precio) || 0)), 0);
+    const list = lines.reduce((s, l) => s + l.cantidad * unitPrice(l.c), 0);
     return { total: round2(total), list: round2(list), units: lines.reduce((s, l) => s + l.cantidad, 0) };
   }
   function renderTotals() {
@@ -753,7 +833,7 @@
     $("#t-disc").textContent = t.list - t.total > 0 ? "−" + money(t.list - t.total) : money(0);
     $("#t-disc-row").hidden = !(t.list - t.total > 0);
     $("#t-total").textContent = money(t.total);
-    $("#sale-submit span").textContent = `Registrar venta · ${money(t.total)}`;
+    $("#sale-submit span").textContent = `Cobrar y registrar · ${money(t.total)}`;
     $("#sale-submit").disabled = !t.units;
     renderPay();
     $("#cb-count").textContent = t.units; $("#cb-label").textContent = t.units === 1 ? "cartera" : "carteras";
@@ -830,9 +910,9 @@
   $("#pos-q").addEventListener("input", (e) => { clearTimeout(pqT); pqT = setTimeout(() => { S.pos.q = e.target.value; renderPOS(); }, 100); });
   $("#pos-instock").addEventListener("change", (e) => { S.pos.instock = e.target.checked; renderPOS(); });
   $("#pos-rows").addEventListener("click", (e) => {
-    const chip = e.target.closest(".vchip"); if (chip) return addToCart(chip.dataset.vid);
-    const row = e.target.closest(".row"); if (!row) return;
-    if (e.target.closest(".row-main, .thumb")) openDetail(byId(row.dataset.id));
+    const card = e.target.closest(".shop-card"); if (!card) return;
+    const c = byId(card.dataset.id);
+    if (c && c.stock > 0) openPick(c); else if (c) toast(`${c.codigo} está agotada: se vendieron todos sus colores`, "error");
   });
 
   $("#cart-lines").addEventListener("click", (e) => {
@@ -879,7 +959,7 @@
     const btn = $("#sale-submit"); btn.disabled = true; $("#sale-submit span").textContent = "Registrando…";
     try {
       const v = await store.sell(lines.map((l) => ({ variante_id: l.vid, cantidad: l.cantidad, precio: round2(Number(l.precio)) })), {
-        metodo: S.metodo, efectivo,
+        metodo: S.metodo, efectivo, porMayor: S.priceMode === "mayor",
         vendedor: $("#sale-vendedor").value.trim(), cliente: $("#sale-cliente").value.trim(),
         telefono: $("#sale-telefono").value.trim(), nota: $("#sale-nota").value.trim(),
       });
@@ -931,7 +1011,7 @@
           const its = v.venta_items || [], u = its.reduce((s, i) => s + i.cantidad, 0);
           const who = [v.vendedor ? `<span title="Vendedor">${IC.seller}${esc(v.vendedor)}</span>` : "", v.cliente ? `<span title="Cliente">${IC.user}${esc(v.cliente)}</span>` : "", v.cliente_telefono ? `<span title="Celular">${IC.phone}${esc(v.cliente_telefono)}</span>` : ""].join("");
           return `<div class="sale m-${payKind(v.metodo_pago)} ${v.anulada ? "void" : ""}" data-sale="${v.id}">
-            <div class="sale-top"><b>Venta #${v.id}</b><span class="time">${hhmm(v.created_at)}</span>${payBadge(v.metodo_pago)}${v.anulada ? '<span class="mbadge void-tag">Anulada</span>' : ""}</div>
+            <div class="sale-top"><b>Venta #${v.id}</b><span class="time">${hhmm(v.created_at)}</span>${payBadge(v.metodo_pago)}${v.por_mayor ? '<span class="mbadge mayor-tag">Por mayor</span>' : ""}${v.anulada ? '<span class="mbadge void-tag">Anulada</span>' : ""}</div>
             <div class="sale-total">${money(v.total)}</div>
             ${who ? `<div class="sale-who">${who}</div>` : ""}
             <div class="sale-items">${its.map((i) => `<span class="pill"><i class="dot" style="background:${validHex(i.color_hex)}"></i>${esc(i.modelo)} · ${esc(i.codigo)}${i.cantidad > 1 ? ` ×${i.cantidad}` : ""}</span>`).join("")}<span class="pill" style="background:none;padding-left:0">${u} ${u === 1 ? "cartera" : "carteras"}</span></div>
@@ -956,7 +1036,8 @@
     const list = its.reduce((s, i) => s + (i.precio_lista ?? i.precio_unitario) * i.cantidad, 0);
     $("#sale-body").innerHTML = `
       <dl class="sale-info">
-        <div class="wide"><dt>Forma de pago</dt><dd>${payBadge(v.metodo_pago)}</dd></div>
+        <div><dt>Forma de pago</dt><dd>${payBadge(v.metodo_pago)}</dd></div>
+        <div><dt>Tipo de venta</dt><dd>${v.por_mayor ? "Por mayor" : "Por menor"}</dd></div>
         ${k === "mix" ? `<div><dt><i class="mdot cash"></i>En efectivo</dt><dd>${money(sp.ef)}</dd></div><div><dt><i class="mdot qr"></i>Por QR</dt><dd>${money(sp.qr)}</dd></div>` : ""}
         <div><dt>Vendió</dt><dd>${esc(v.vendedor || "—")}</dd></div>
         <div><dt>Cliente</dt><dd>${esc(v.cliente || "—")}</dd></div>
@@ -984,7 +1065,7 @@
     if (b.dataset.s === "share") {
       const text = `${CFG.NOMBRE_TIENDA || "Tienda"}\nVenta #${v.id} · ${fullDate(v.created_at)}\n` +
         (v.venta_items || []).map((i) => `${i.cantidad} × ${i.modelo} ${i.color} (${i.codigo}) ${money(i.precio_unitario * i.cantidad)}`).join("\n") +
-        `\nTotal: ${money(v.total)} · ${v.metodo_pago}` +
+        `\nTotal: ${money(v.total)} · ${v.metodo_pago}${v.por_mayor ? " · por mayor" : ""}` +
         (payKind(v.metodo_pago) === "mix" ? ` (efectivo ${money(saleSplit(v).ef)} + QR ${money(saleSplit(v).qr)})` : "") +
         (v.cliente ? `\nCliente: ${v.cliente}` : "") + (v.vendedor ? `\nAtendió: ${v.vendedor}` : "");
       if (navigator.share) navigator.share({ text }).catch(() => {});
@@ -1009,13 +1090,13 @@
   }
   function exportInv() {
     const rows = invFiltered(); if (!rows.length) return toast("No hay datos para exportar", "error");
-    downloadCSV("inventario", ["Código", "Modelo", "Marca", "Color", "Tono", "Cantidad", "Estado", "Precio", "Notas"],
-      rows.flatMap((c) => (c.colores.length ? c.colores : [{ color: "", color_hex: "", stock: 0 }]).map((v) => [c.codigo, c.modelo, c.marca ?? "", v.color, v.color_hex, v.stock, v.stock > 0 ? "Disponible" : "Agotado", c.precio ?? "", c.notas ?? ""])));
+    downloadCSV("inventario", ["Código", "Modelo", "Marca", "Color", "Tono", "Cantidad", "Estado", "Precio por menor", "Precio por mayor", "Notas"],
+      rows.flatMap((c) => (c.colores.length ? c.colores : [{ color: "", color_hex: "", stock: 0 }]).map((v) => [c.codigo, c.modelo, c.marca ?? "", v.color, v.color_hex, v.stock, v.stock > 0 ? "Disponible" : "Agotado", c.precio ?? "", c.precio_mayor ?? "", c.notas ?? ""])));
   }
   function exportSales() {
     if (!S.sales.length) return toast("No hay ventas en este periodo", "error");
-    const rows = S.sales.flatMap((v) => { const sp = saleSplit(v); return (v.venta_items || []).map((i) => [v.id, fullDate(v.created_at), v.anulada ? "Anulada" : "", v.vendedor ?? "", v.cliente ?? "", v.cliente_telefono ?? "", v.metodo_pago, sp.ef, sp.qr, i.codigo, i.modelo, i.color, i.cantidad, i.precio_lista ?? "", i.precio_unitario, round2(i.cantidad * i.precio_unitario), v.total]); });
-    downloadCSV("ventas", ["Venta", "Fecha", "Estado", "Vendedor", "Cliente", "Celular cliente", "Pago", "Efectivo", "QR", "Código", "Modelo", "Color", "Cantidad", "Precio lista", "Precio venta", "Subtotal", "Total venta"], rows);
+    const rows = S.sales.flatMap((v) => { const sp = saleSplit(v); return (v.venta_items || []).map((i) => [v.id, fullDate(v.created_at), v.anulada ? "Anulada" : "", v.por_mayor ? "Por mayor" : "Por menor", v.vendedor ?? "", v.cliente ?? "", v.cliente_telefono ?? "", v.metodo_pago, sp.ef, sp.qr, i.codigo, i.modelo, i.color, i.cantidad, i.precio_lista ?? "", i.precio_unitario, round2(i.cantidad * i.precio_unitario), v.total]); });
+    downloadCSV("ventas", ["Venta", "Fecha", "Estado", "Tipo", "Vendedor", "Cliente", "Celular cliente", "Pago", "Efectivo", "QR", "Código", "Modelo", "Color", "Cantidad", "Precio lista", "Precio venta", "Subtotal", "Total venta"], rows);
   }
 
   // =====================================================================

@@ -4,7 +4,10 @@ Una herramienta de trabajo para la tienda: el dueño y las vendedoras la usan so
 
 > Dirección elegida sin comparar sitios reales: UXKIN no estaba conectado. Se basa en el proyecto y en las reglas de diseño de las skills.
 
-## Color (v7: paleta de tienda)
+## Color (v8: paleta clara)
+Rosa #be185d (Inventario, editar, acción principal) · Verde #15803d (Vender, carrito, dinero) · Índigo #4338ca (Historial) · Ámbar #b45309 (precio por mayor) · Celeste #0369a1 (QR) · Morado #7e22ce (Efectivo + QR) · Rojo #dc2626 (agotado, eliminar). El fondo es #f4f5f7, los paneles blancos y el texto #1c1f26. El panel del inicio de sesión es vino oscuro (#500724). Esta paleta reemplaza las de abajo.
+
+## Color (v7: paleta de tienda, reemplazada)
 Camel #9a5b2b (Inventario, editar, acción principal) · Oliva #4a6b35 (vender, dinero, disponible) · Vino #7d2436 (Ventas) · Petróleo #22596b (QR) · Ciruela #6e3b6e (Efectivo + QR) · Rojo #b3261e (agotado, eliminar) · Ámbar #a86a12. El fondo es cálido (#f6f1ea), los paneles #fffdf9 y el texto café oscuro (#2b211b). El panel del inicio de sesión es de cuero oscuro (#3a2a21). La tabla de abajo es la base de la v4; estos valores la reemplazan.
 
 | Token | Claro | Oscuro | Para qué |

@@ -1,6 +1,14 @@
-# Inventario de Carteras · v7
+# Inventario de Carteras · v8
 
 App web para manejar el stock y las ventas de una tienda de carteras, conectada a Supabase. Funciona en celular, tablet y computadora, y se sincroniza en vivo entre todos.
+
+## Novedades de la v8
+- **Vender funciona como un carrito de compras.** Tocas la tarjeta de la cartera, se abre una ventana, eliges el color (y cuántas) y tocas **"Agregar al carrito"**. Ya no hay botones "+". Si un modelo tiene un solo color disponible, ya viene elegido.
+- **Precio por mayor.** Cada cartera puede tener precio por menor y precio por mayor. En Vender eliges **"Por menor"** o **"Por mayor"**; el carrito cambia los precios solo y la venta queda marcada como "Por mayor" en el historial y en el Excel.
+- **"Ventas" ahora se llama "Historial"**, para no confundirlo con "Vender". El botón "Historial" de cada cartera pasó a llamarse **"Movimientos"**.
+- **Colores claros y fáciles de reconocer:** rosa para Inventario, verde para Vender y el carrito, índigo para el Historial y ámbar para "Por mayor".
+
+> ⚠️ Vuelve a ejecutar `supabase/schema.sql` en Supabase (SQL Editor → Run). Agrega el precio por mayor sin borrar nada.
 
 ## Novedades de la v7 (modelos con varios colores)
 - **Cada cartera es un modelo con su código, modelo o tipo (bandolera, cartera grande de 3 piezas…), marca, precio y una foto de referencia.**
